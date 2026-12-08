@@ -19,19 +19,60 @@
 #define _BASE 0
 #define _FN1 1
 
+enum custom_keycodes {
+    SFT_A = SAFE_RANGE,
+    SFT_B,
+    SFT_C,
+    SFT_D,
+    SFT_E,
+    SFT_F,
+    SFT_G,
+    SFT_H,
+    SFT_I,
+    SFT_J,
+    SFT_K,
+};
+
+bool process_record_user(uint16_t keycode, keyrecord_t *record) {
+    switch (keycode) {
+        case SFT_A:
+        case SFT_B:
+        case SFT_C:
+        case SFT_D:
+        case SFT_E:
+        case SFT_F:
+        case SFT_G:
+        case SFT_H:
+        case SFT_I:
+        case SFT_J:
+        case SFT_K:
+            if (record->event.pressed) {
+                uint16_t kc = KC_A + (keycode - SFT_A); // Map sequentially A→K
+                register_code(KC_LSFT);
+                register_code(kc);
+                wait_ms(10);
+                unregister_code(kc);
+                unregister_code(KC_LSFT);
+            }
+            return false;
+    }
+    return true;
+}
+
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
-	[_BASE] = LAYOUT(
-		KC_7, KC_8, KC_9,
-		KC_4, KC_5, KC_6,
-		KC_1, KC_2, KC_3,
-		MO(1), KC_0, KC_DOT
-	),
-  
-	[_FN1] = LAYOUT(
-		KC_TRNS, KC_HOME, KC_PGUP,
-		KC_TRNS, KC_END, KC_PGDN,
-		KC_TRNS, KC_TRNS, KC_TRNS,
-		KC_TRNS, KC_TRNS, KC_ENT
-	)
+    [_BASE] = LAYOUT(
+        KC_VOLD, KC_MUTE, KC_VOLU,
+        KC_MPRV, KC_MPLY, KC_MNXT,
+        KC_PSCR, KC_F24, KC_NO,
+        KC_NO,   KC_NO,   TO(1)
+    ),
+
+    [_FN1] = LAYOUT(
+        SFT_A, SFT_B, SFT_C,
+        SFT_D, SFT_E, SFT_F,
+        SFT_G, SFT_H, SFT_I,
+        SFT_J, SFT_K, TO(0)
+    )
 };
+
